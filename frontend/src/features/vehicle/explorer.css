@@ -1,0 +1,90 @@
+.car-stage {
+  position: absolute;
+  inset: 0 0 36px;
+  cursor: grab;
+  background: radial-gradient(ellipse at 50% 68%, #999fa534, transparent 66%);
+}
+.car-stage:active {
+  cursor: grabbing;
+}
+.car-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.car-guides button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  padding: 5px 0;
+  display: grid;
+  place-items: center;
+}
+.car-guides b {
+  background: #101216ec;
+  border: 1px solid #ffffff50;
+  border-radius: 24px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 1;
+}
+.car-guides span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 1px;
+  transform-origin: left;
+  background: linear-gradient(90deg, #ffffff60, #ff854a);
+  pointer-events: none;
+}
+.car-guides i {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid var(--primary);
+  box-shadow:
+    0 0 0 5px #ff641e36,
+    0 0 14px #ff641e;
+  pointer-events: auto;
+}
+.car-guides i:after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+.car-guides button:is(:hover, :focus-visible) b {
+  border-color: var(--primary);
+  background: #542712;
+}
+.hero-visual .scene-label {
+  bottom: 0;
+}
+@media (max-width: 550px) {
+  .hero-visual .scene-label {
+    left: 0;
+    transform: none;
+  }
+  body .floating-chat {
+    padding: 11px;
+  }
+  .floating-chat span {
+    display: none;
+  }
+  .car-guides b {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .hero .hero-visual {
+    height: 315px;
+  }
+}
