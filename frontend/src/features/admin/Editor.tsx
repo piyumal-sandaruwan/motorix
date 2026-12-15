@@ -68,7 +68,10 @@ export function Editor({
     try {
       const paths = isProduct ? [...images] : [];
       for (const file of files) {
-        const { path } = await catalog.upload(file);
+        const { path } = await catalog.upload(
+          file,
+          isProduct ? 'product' : 'asset',
+        );
         paths.push(path);
         setUrls(paths.join('\n'));
       }

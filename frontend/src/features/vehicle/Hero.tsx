@@ -1,5 +1,6 @@
 import { Suspense, useState } from 'react';
 import { Scene, SceneBoundary } from './Scene';
+import { imageUrl } from '../../data/imageUrl';
 import { ArrowRight, Play, Pause, Rotate3d } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Category } from '../../types/catalog';
@@ -9,7 +10,7 @@ export function Hero({ onSelect }: { onSelect: (c: Category) => void }) {
   const fallback = (
     <div className="hero-photo">
       <img
-        src="/images/hero.webp"
+        src={imageUrl('/images/hero.webp')}
         alt="Dark graphite SUV in an automotive studio"
       />
     </div>

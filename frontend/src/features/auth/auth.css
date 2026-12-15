@@ -78,7 +78,7 @@
   padding: 48px max(6vw, 16px) 90px;
   background:
     linear-gradient(90deg, #101114 5%, #101114ac 46%, #10111426),
-    url('/images/hero.webp') center right/cover no-repeat;
+    var(--motorix-hero-image, url('/images/hero.webp')) center right/cover no-repeat;
 }
 .auth-card {
   width: min(100%, 440px);

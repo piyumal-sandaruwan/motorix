@@ -11,6 +11,26 @@ The AI service must not connect directly to MongoDB. It should call the same API
 
 ## Requirements
 
+Product and category uploads use Supabase Storage through the authenticated
+`POST /api/v1/admin/images` endpoint. Product images use `SUPABASE_PRODUCT_BUCKET`;
+category images use `SUPABASE_ASSET_BUCKET` via `?kind=asset`.
+Keep `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and the two bucket names in
+`backend/.env`. Both image buckets must allow public downloads.
+Secrets belong only on the backend. The upload limit remains 5 MB, and
+JPEG/PNG/WebP uploads are resized to at most 1600 pixels and encoded as WebP.
+
+To migrate existing MongoDB and local images, run from the backend folder
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.migrate_images
+```
+
+The script verifies each public download before changing product/category
+references and generates frontend asset URL mappings. It retains original files
+and MongoDB image records. Content hashes allow safe repeated uploads. Rebuild
+the frontend after migration. The legacy `/catalog-images/{digest}` route remains
+available for old links. Catalogue records remain in MongoDB.
+
 The storefront checkout is available at `/checkout` after customer login.
 It reviews the device cart through authenticated `POST /api/v1/orders/quote`
 with `{"items":[{"product_id":"...","quantity":1}]}`.

@@ -37,8 +37,10 @@ export const catalog = {
     ),
   categories: getCategories,
   vehicles: getVehicles,
-  upload: (body: File) =>
-    authenticatedRequest<{ path: string }>('/admin/images', { body }),
+  upload: (body: File, kind: 'product' | 'asset' = 'product') =>
+    authenticatedRequest<{ path: string }>('/admin/images?kind=' + kind, {
+      body,
+    }),
   save: (section: Section, body: object, id?: string) =>
     admin<Entry>(
       section + (id ? '/' + id : ''),

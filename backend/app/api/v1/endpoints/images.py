@@ -1,12 +1,12 @@
-from hashlib import sha256
 from io import BytesIO
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from PIL import Image, ImageOps
 from starlette.concurrency import run_in_threadpool
 
 from app.core.dependencies import get_database, require_admin
+from app.services.storage import ImageKind, StorageUnavailable, SupabaseStorage, get_storage
 
 router = APIRouter()
 MAX_BYTES = 5 * 1024 * 1024
@@ -28,8 +28,9 @@ def encode_image(data: bytearray) -> bytes:
 @router.post("/admin/images", status_code=201)
 async def upload_image(
     request: Request,
-    database: Annotated[object, Depends(get_database)],
+    storage: Annotated[SupabaseStorage, Depends(get_storage)],
     _admin: Annotated[dict, Depends(require_admin)],
+    kind: Annotated[ImageKind, Query()] = "product",
 ):
     data = bytearray()
     async for chunk in request.stream():
@@ -37,11 +38,10 @@ async def upload_image(
             raise HTTPException(413, "Images must be 5 MB or smaller.")
         data.extend(chunk)
     content = await run_in_threadpool(encode_image, data)
-    digest = sha256(content).hexdigest()
-    await database.catalog_images.update_one(
-        {"_id": digest}, {"$setOnInsert": {"content": content}}, upsert=True
-    )
-    return {"path": f"/catalog-images/{digest}"}
+    try:
+        return {"path": await storage.upload(content, kind)}
+    except StorageUnavailable:
+        raise HTTPException(503, "Image storage is unavailable. Please try again.") from None
 
 
 @router.get("/catalog-images/{digest}")

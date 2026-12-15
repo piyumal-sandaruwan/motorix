@@ -8,12 +8,16 @@ from PIL import Image
 
 from app.api.v1.endpoints.catalog import router
 from app.core.dependencies import get_database, require_admin
+from app.services.storage import StorageUnavailable, get_storage
 
 
 def test_catalog_images() -> None:
     app = FastAPI()
     app.include_router(router)
     images = AsyncMock()
+    storage = AsyncMock()
+    storage.upload.return_value = "https://storage.test/product-images/image.webp"
+    app.dependency_overrides[get_storage] = lambda: storage
     app.dependency_overrides[get_database] = lambda: SimpleNamespace(catalog_images=images)
     with TestClient(app) as client:
         assert client.post("/admin/images", content=b"invalid").status_code == 401
@@ -25,9 +29,18 @@ def test_catalog_images() -> None:
         Image.new("RGB", (2400, 1200), "red").save(stream, "PNG")
         upload = client.post("/admin/images", content=stream.getvalue())
         assert upload.status_code == 201
-        query, change = images.update_one.await_args.args
-        images.find_one.return_value = change["$setOnInsert"]
-        photo = client.get(upload.json()["path"])
-        images.find_one.assert_awaited_once_with(query)
+        content, kind = storage.upload.await_args.args
+        assert kind == "product"
+        assert upload.json()["path"] == storage.upload.return_value
+        assert Image.open(BytesIO(content)).size == (1600, 800)
+        images.update_one.assert_not_awaited()
+        assert client.post("/admin/images?kind=asset", content=stream.getvalue()).status_code == 201
+        assert storage.upload.await_args.args[1] == "asset"
+        storage.upload.side_effect = StorageUnavailable("internal")
+        failure = client.post("/admin/images", content=stream.getvalue())
+        assert failure.status_code == 503
+        assert "internal" not in failure.text
+        images.find_one.return_value = {"content": content}
+        photo = client.get("/catalog-images/old-image")
         assert photo.headers["content-type"] == "image/webp"
         assert Image.open(BytesIO(photo.content)).size == (1600, 800)

@@ -1,4 +1,5 @@
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { imageUrl } from './data/imageUrl';
 import { CustomerDashboard } from './features/customer/CustomerDashboard';
 import { Checkout, OrderConfirmation } from './features/checkout/Checkout';
 import { AuthPage, ProtectedRoute } from './features/auth/AuthPages';
@@ -331,7 +332,7 @@ export default function App() {
                       <Reveal className="support-promo">
                         <div className="ai-art">
                           <img
-                            src="/images/assistant.webp"
+                            src={imageUrl('/images/assistant.webp')}
                             alt="Motorix virtual assistant illustration"
                           />
                         </div>

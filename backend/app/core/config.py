@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import model_validator
+from pydantic import HttpUrl, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,19 +20,26 @@ class Settings(BaseSettings):
 
     bootstrap_admin_email: str | None = None
     bootstrap_admin_password: str | None = None
+    supabase_url: HttpUrl | None = None
+    supabase_secret_key: SecretStr | None = None
+    supabase_product_bucket: str = "product-images"
+    supabase_asset_bucket: str = "website-assets"
 
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     @model_validator(mode="after")
     def validate_security_settings(self):
         if len(self.jwt_secret_key) < 32:
             raise ValueError("JWT_SECRET_KEY must contain at least 32 characters.")
-        if self.environment.lower() == "production" and self.jwt_secret_key.startswith("development-only-"):
+        if self.environment.lower() == "production" and self.jwt_secret_key.startswith(
+            "development-only-"
+        ):
             raise ValueError("Set a unique JWT_SECRET_KEY before production deployment.")
         return self
 
@@ -42,7 +49,6 @@ class Settings(BaseSettings):
 
 
 @lru_cache
-
 def get_settings() -> Settings:
     return Settings()
 

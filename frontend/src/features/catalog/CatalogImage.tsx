@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ImageOff } from 'lucide-react';
 import { apiBase } from '../../api/client';
+import { imageUrl } from '../../data/imageUrl';
 
 export function CatalogImage({
   src,
@@ -18,7 +19,9 @@ export function CatalogImage({
         <ImageOff size={28} />
       </span>
     );
-  const url = src.startsWith('/catalog-images/') ? apiBase + src : src;
+  const url = src.startsWith('/catalog-images/')
+    ? apiBase + src
+    : imageUrl(src);
   return (
     <img src={url} alt={alt} loading={loading} onError={() => setFailed(src)} />
   );
