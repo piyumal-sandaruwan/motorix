@@ -332,7 +332,7 @@ export default function App() {
                       <Reveal className="support-promo">
                         <div className="ai-art">
                           <img
-                            src={imageUrl('/images/assistant.webp')}
+                            src={imageUrl('/images/assistant-premium.webp')}
                             alt="Motorix virtual assistant illustration"
                           />
                         </div>
