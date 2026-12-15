@@ -11,6 +11,16 @@ The AI service must not connect directly to MongoDB. It should call the same API
 
 ## Requirements
 
+Overview is the default admin dashboard section. Admin-only
+`GET /api/v1/admin/overview` returns total orders, pending orders, product count
+and low-stock alerts. Totals cover all records, including inactive products in
+the product count. Alerts include active products with stock at or below the
+threshold (default 5), including zero stock, sorted by stock then name.
+The alert list supports `page` and `page_size` (default 10, maximum 100);
+`threshold` accepts 0–1000. Alert pagination does not limit the totals.
+The overview links to pending orders and product stock management and supports
+manual refresh. It does not calculate revenue or payment status.
+
 The Motorix admin dashboard includes an Orders tab with item totals, delivery
 details, search and status filters. Admin-only `GET /api/v1/orders/admin/all`
 accepts `page`, `page_size` (up to 100), `q` and `status`. The dashboard

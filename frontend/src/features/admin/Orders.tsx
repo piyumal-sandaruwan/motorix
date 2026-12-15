@@ -170,10 +170,10 @@ function OrderDetails({
   );
 }
 
-export function Orders() {
+export function Orders({ initialStatus = '' }: { initialStatus?: string }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(initialStatus);
   const [page, setPage] = useState(1);
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState(true);

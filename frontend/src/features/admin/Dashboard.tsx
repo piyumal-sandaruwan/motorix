@@ -5,6 +5,7 @@ import {
   CarFront,
   ClipboardList,
   Layers,
+  LayoutDashboard,
   Package,
   Pencil,
   Plus,
@@ -25,6 +26,7 @@ import {
 } from './catalog';
 import { Editor } from './Editor';
 import { Orders } from './Orders';
+import { Overview } from './Overview';
 import './admin.css';
 
 const tabs = [
@@ -34,7 +36,10 @@ const tabs = [
 ] as const;
 export function Dashboard() {
   const { user, logout } = useAuth();
-  const [ordersOpen, setOrdersOpen] = useState(false);
+  const [view, setView] = useState<'overview' | 'catalogue' | 'orders'>(
+    'overview',
+  );
+  const [orderStatus, setOrderStatus] = useState('');
   const [section, setSection] = useState<Section>('products');
   const [categories, setCategories] = useState<Category[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -86,7 +91,7 @@ export function Dashboard() {
     };
   }, [page, search, version]);
   function switchTo(next: Section) {
-    setOrdersOpen(false);
+    setView('catalogue');
     setSection(next);
     setQuery('');
     setPage(1);
@@ -129,10 +134,17 @@ export function Dashboard() {
         <div className="eyebrow">Administration</div>
         <h1>Motorix dashboard</h1>
         <nav aria-label="Admin sections">
+          <button
+            aria-pressed={view === 'overview'}
+            onClick={() => setView('overview')}
+          >
+            <LayoutDashboard />
+            <span>Overview</span>
+          </button>
           {tabs.map(([key, Icon]) => (
             <button
               key={key}
-              aria-pressed={!ordersOpen && section === key}
+              aria-pressed={view === 'catalogue' && section === key}
               onClick={() => switchTo(key)}
             >
               <Icon />
@@ -140,13 +152,30 @@ export function Dashboard() {
               <strong>{counts[key]}</strong>
             </button>
           ))}
-          <button aria-pressed={ordersOpen} onClick={() => setOrdersOpen(true)}>
+          <button
+            aria-pressed={view === 'orders'}
+            onClick={() => {
+              setOrderStatus('');
+              setView('orders');
+            }}
+          >
             <ClipboardList />
             <span>Orders</span>
           </button>
         </nav>
-        {ordersOpen ? (
-          <Orders />
+        {view === 'overview' ? (
+          <Overview
+            onOrders={(status = '') => {
+              setOrderStatus(status);
+              setView('orders');
+            }}
+            onProducts={(sku = '') => {
+              switchTo('products');
+              setQuery(sku);
+            }}
+          />
+        ) : view === 'orders' ? (
+          <Orders key={orderStatus} initialStatus={orderStatus} />
         ) : (
           <section>
             <div className="mx-bar">
@@ -279,7 +308,7 @@ export function Dashboard() {
           </section>
         )}
       </main>
-      {editor && !ordersOpen && (
+      {editor && view === 'catalogue' && (
         <Editor
           section={section}
           entry={editor.entry}

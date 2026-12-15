@@ -1,5 +1,5 @@
-.mx-admin nav[aria-label="Admin sections"] {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.mx-admin nav[aria-label='Admin sections'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .mx-orders select {
   padding: 11px 12px;
@@ -159,8 +159,13 @@
 .mx-orders [role='status'] {
   padding: 12px 0;
 }
+@media (max-width: 1100px) {
+  .mx-admin nav[aria-label='Admin sections'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (max-width: 800px) {
-  .mx-admin nav[aria-label="Admin sections"] {
+  .mx-admin nav[aria-label='Admin sections'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .mx-order-columns {
