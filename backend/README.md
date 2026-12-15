@@ -11,6 +11,22 @@ The AI service must not connect directly to MongoDB. It should call the same API
 
 ## Requirements
 
+The storefront checkout is available at `/checkout` after customer login.
+It reviews the device cart through authenticated `POST /api/v1/orders/quote`
+with `{"items":[{"product_id":"...","quantity":1}]}`.
+The server returns current item prices, stock validation, subtotal, delivery and total.
+Delivery uses the existing LKR 500 flat fee.
+
+`POST /api/v1/orders/checkout` accepts `shipping_address`, `cart` containing the
+same items, `expected_total_lkr` and a UUID `request_id`. Retries must reuse the
+same request ID and payload. Orders are created with pending status and no payment
+is collected. Price changes or insufficient stock return HTTP 409 for review.
+The original server-cart checkout request remains supported.
+
+Restart the backend after updating so its startup creates the unique checkout
+request index. MongoDB must support transactions through a replica set or Atlas.
+Tests use mocked database operations and do not place real customer orders.
+
 - Python 3.11 or newer
 - MongoDB 7.0+ (local replica set) or MongoDB Atlas
 - PowerShell on Windows, or a terminal on macOS/Linux

@@ -3,6 +3,7 @@ import { money } from '../../data/catalog';
 import { useCart } from './store';
 import { useSavedProducts } from '../catalog/catalogService';
 import { CatalogImage } from '../catalog/CatalogImage';
+import { Link } from 'react-router-dom';
 
 export function CartPanel() {
   const { quantities, change, remove } = useCart();
@@ -86,8 +87,11 @@ export function CartPanel() {
             <strong>{money(total)}</strong>
           </div>
           <p className="muted">
-            Saved on this device. Checkout is not available yet.
+            Prices and availability are checked again at checkout.
           </p>
+          <Link className="button primary" to="/checkout">
+            Proceed to checkout
+          </Link>
         </>
       )}
     </>

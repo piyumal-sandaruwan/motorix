@@ -1,5 +1,5 @@
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
 from fastapi import FastAPI
 from pymongo import AsyncMongoClient
@@ -39,5 +39,10 @@ async def create_indexes(database) -> None:
     )
     await database.carts.create_index("user_id", unique=True)
     await database.orders.create_index("order_number", unique=True)
+    await database.orders.create_index(
+        [("user_id", 1), ("request_id", 1)],
+        unique=True,
+        partialFilterExpression={"request_id": {"$type": "string"}},
+    )
     await database.orders.create_index([("user_id", 1), ("created_at", -1)])
     await database.support_tickets.create_index([("user_id", 1), ("created_at", -1)])

@@ -9,6 +9,7 @@ interface SavedCart {
 interface CartState extends SavedCart {
   change: (product: Product, delta: number) => void;
   remove: (sku: string) => void;
+  completeCheckout: (ordered: Record<string, number>) => void;
   toggleFavorite: (sku: string) => void;
 }
 const demoCodes: Record<string, string> = {
@@ -46,6 +47,17 @@ export const useCart = create<CartState>()(
           favorites: s.favorites.includes(sku)
             ? s.favorites.filter((code) => code !== sku)
             : [...s.favorites, sku],
+        })),
+      completeCheckout: (ordered) =>
+        set((state) => ({
+          quantities: Object.fromEntries(
+            Object.entries(state.quantities)
+              .map(
+                ([sku, quantity]) =>
+                  [sku, Math.max(0, quantity - (ordered[sku] ?? 0))] as const,
+              )
+              .filter(([, quantity]) => quantity > 0),
+          ),
         })),
     }),
     {

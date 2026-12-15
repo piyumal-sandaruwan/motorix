@@ -1,5 +1,6 @@
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { CustomerDashboard } from './features/customer/CustomerDashboard';
+import { Checkout, OrderConfirmation } from './features/checkout/Checkout';
 import { AuthPage, ProtectedRoute } from './features/auth/AuthPages';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
@@ -111,6 +112,11 @@ export default function App() {
           element={<AuthPage key="register" register />}
         />
         <Route element={<ProtectedRoute />}>
+          <Route path="/checkout" element={<Checkout />} />
+          <Route
+            path="/checkout/confirmation/:id"
+            element={<OrderConfirmation />}
+          />
           <Route path="/account" element={<CustomerDashboard />} />
         </Route>
         <Route

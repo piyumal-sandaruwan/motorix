@@ -103,7 +103,16 @@ export function AuthPage({
     );
   if (user)
     return (
-      <Navigate replace to={user.role === 'admin' ? '/admin' : '/account'} />
+      <Navigate
+        replace
+        to={
+          user.role === 'admin'
+            ? '/admin'
+            : state?.from === '/checkout'
+              ? '/checkout'
+              : '/account'
+        }
+      />
     );
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
