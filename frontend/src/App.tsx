@@ -1,7 +1,7 @@
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { CustomerDashboard } from './features/customer/CustomerDashboard';
 import { AuthPage, ProtectedRoute } from './features/auth/AuthPages';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowRight,
   Bot,
@@ -21,11 +21,11 @@ import { CategoryCard } from './features/catalog/CategoryCard';
 import { ProductCard } from './features/catalog/ProductCard';
 import { useStorefront } from './features/catalog/catalogService';
 import { CartPanel } from './features/cart/CartPanel';
-import { SupportPanel } from './features/support/SupportPanel';
 import { useCart } from './features/cart/store';
 import { ProductDetails } from './features/catalog/ProductDetails';
 import './features/catalog/catalog.css';
 import type { Filters } from './types/catalog';
+const SupportPanel = lazy(() => import('./features/support/SupportPanel'));
 const initial: Filters = { category: 'All', query: '', vehicle: null };
 export default function App() {
   const [filters, setFilters] = useState<Filters>(initial);
@@ -335,8 +335,8 @@ export default function App() {
                           </div>
                           <h2>Not sure what fits?</h2>
                           <p>
-                            Get help with compatibility, orders, warranty and
-                            part recommendations.
+                            Ask about parts, vehicle fitment and what to check
+                            before you buy.
                           </p>
                           <button
                             className="button primary"
@@ -345,7 +345,7 @@ export default function App() {
                             Ask Motorix AI <ArrowRight size={17} />
                           </button>
                           <small>
-                            Interactive demo · local AI integration planned
+                            Powered by Gemini · Live prices and stock
                           </small>
                         </div>
                       </Reveal>
@@ -406,7 +406,13 @@ export default function App() {
           label={panel === 'cart' ? 'Shopping cart' : 'Customer support'}
           onClose={() => setPanel(null)}
         >
-          {panel === 'cart' ? <CartPanel /> : <SupportPanel />}
+          {panel === 'cart' ? (
+            <CartPanel />
+          ) : (
+            <Suspense fallback={<p role="status">Loading Motorix AI…</p>}>
+              <SupportPanel />
+            </Suspense>
+          )}
         </Drawer>
       )}
     </>
