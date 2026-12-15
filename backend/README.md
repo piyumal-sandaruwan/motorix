@@ -11,6 +11,15 @@ The AI service must not connect directly to MongoDB. It should call the same API
 
 ## Requirements
 
+The Motorix admin dashboard includes an Orders tab with item totals, delivery
+details, search and status filters. Admin-only `GET /api/v1/orders/admin/all`
+accepts `page`, `page_size` (up to 100), `q` and `status`. The dashboard
+requests 25 records per page. Search matches order references, recipient names,
+phone numbers, cities, product names and SKUs.
+`PATCH /api/v1/orders/admin/{order_id}/status` advances orders through
+pending → processing → shipped → delivered. Invalid transitions and concurrent
+updates return HTTP 409. Status changes do not collect payment or deduct stock again.
+
 Product and category uploads use Supabase Storage through the authenticated
 `POST /api/v1/admin/images` endpoint. Product images use `SUPABASE_PRODUCT_BUCKET`;
 category images use `SUPABASE_ASSET_BUCKET` via `?kind=asset`.

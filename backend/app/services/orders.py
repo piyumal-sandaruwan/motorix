@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 import secrets
 from datetime import UTC, datetime
 
@@ -179,8 +180,31 @@ async def get_customer_order(database, user_id: ObjectId, order_id: str) -> dict
     return order_output(document)
 
 
-async def list_all_orders(database) -> list[dict]:
-    cursor = database.orders.find({}).sort("created_at", -1).limit(100)
+async def list_all_orders(
+    database,
+    page: int = 1,
+    page_size: int = 100,
+    q: str = "",
+    status: str = "",
+) -> list[dict]:
+    filters = {}
+    if status:
+        filters["status"] = status
+    if q.strip():
+        term = {"$regex": re.escape(q.strip()), "$options": "i"}
+        filters["$or"] = [
+            {field: term}
+            for field in (
+                "order_number",
+                "shipping_address.recipient_name",
+                "shipping_address.phone",
+                "shipping_address.city",
+                "items.sku",
+                "items.name",
+            )
+        ]
+    cursor = database.orders.find(filters).sort("created_at", -1)
+    cursor = cursor.skip((page - 1) * page_size).limit(page_size)
     return [order_output(document) async for document in cursor]
 
 
@@ -205,9 +229,11 @@ async def update_order_status(database, order_id: str, new_status: str) -> dict:
             detail=f"Order cannot transition from {current_status} to {new_status}.",
         )
 
-    await database.orders.update_one(
+    result = await database.orders.update_one(
         {"_id": object_id, "status": current_status},
         {"$set": {"status": new_status, "updated_at": datetime.now(UTC)}},
     )
+    if result.matched_count != 1:
+        raise HTTPException(409, "This order changed. Refresh orders before updating it.")
     updated = await database.orders.find_one({"_id": object_id})
     return order_output(updated)

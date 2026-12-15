@@ -17,6 +17,7 @@ export interface Order {
   shipping_lkr: number;
   total_lkr: number;
   shipping_address: {
+    phone: string;
     recipient_name: string;
     address_line1: string;
     address_line2?: string | null;

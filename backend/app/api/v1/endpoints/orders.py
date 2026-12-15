@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from app.core.dependencies import get_current_user, get_database, require_admin
 from app.schemas.order import (
@@ -76,10 +76,14 @@ async def order_detail(
 
 @router.get("/admin/all", response_model=list[OrderResponse])
 async def admin_orders(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=100, ge=1, le=100),
+    q: str = Query(default="", max_length=100),
+    status: str = Query(default="", pattern=r"^(pending|processing|shipped|delivered)?$"),
     database=database_dependency,
     _admin: dict = admin_dependency,
 ):
-    return await list_all_orders(database)
+    return await list_all_orders(database, page, page_size, q, status)
 
 
 @router.patch("/admin/{order_id}/status", response_model=OrderResponse)
